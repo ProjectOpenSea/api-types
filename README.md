@@ -16,23 +16,16 @@ type ListParams = OperationQueryParams<"list_collections">;
 
 Almost everything here is a type and disappears at compile time. Two exports are real values, generated from `opensea-api.json` alongside the types so the two cannot drift.
 
-`CHAIN_IDENTIFIERS` lists every chain slug the API accepts, in spec order. `isChainIdentifier` narrows a string to `ChainIdentifier`. Use them instead of a hand-written chain list, which goes stale when the API adds a chain.
-
-```typescript
-import { CHAIN_IDENTIFIERS, isChainIdentifier } from "@opensea/api-types";
-
-for (const chain of CHAIN_IDENTIFIERS) {
-  console.log(chain); // "blast" | "base" | "ethereum" | ...
-}
-
-const input: string = process.argv[2] ?? "";
-if (isChainIdentifier(input)) {
-  // input is ChainIdentifier here
-  await fetchCollections(input);
-}
-```
+`CHAIN_IDENTIFIERS` lists every chain slug the API accepts, in spec order. `isChainIdentifier` narrows a string to `ChainIdentifier`. Use them instead of a hand-written chain list, which goes stale when the API adds a chain. [examples/chain-identifiers.ts](examples/chain-identifiers.ts) shows both.
 
 `AUTH_SCOPES` is the scope registry from the spec's `AuthScope` schema: name, display name, description, group, endpoints, and MCP tools for each scope.
+
+## Examples
+
+CI type-checks these against the current source:
+
+- [schema-types.ts](examples/schema-types.ts) names schema, response and query parameter types.
+- [chain-identifiers.ts](examples/chain-identifiers.ts) iterates `CHAIN_IDENTIFIERS`, narrows user input with `isChainIdentifier`, and reads `AUTH_SCOPES`.
 
 ## These are wire types, in snake_case
 
