@@ -1673,6 +1673,33 @@ export type NftPfpResponse = Schemas["NftPfpResponse"]
 /**
  * Wire shape, snake_case as the API sends and accepts it. `@opensea/sdk`
  * camelizes responses and snakeizes request bodies, so annotate an
+ * SDK-facing value with `Camelize<NftPositionItemResponse>` (exported by
+ * `@opensea/sdk`) or the matching `@opensea/sdk` type rather than with
+ * `NftPositionItemResponse`.
+ */
+export type NftPositionItemResponse = Schemas["NftPositionItemResponse"]
+
+/**
+ * Wire shape, snake_case as the API sends and accepts it. `@opensea/sdk`
+ * camelizes responses and snakeizes request bodies, so annotate an
+ * SDK-facing value with `Camelize<NftPositionResponse>` (exported by
+ * `@opensea/sdk`) or the matching `@opensea/sdk` type rather than with
+ * `NftPositionResponse`.
+ */
+export type NftPositionResponse = Schemas["NftPositionResponse"]
+
+/**
+ * Wire shape, snake_case as the API sends and accepts it. `@opensea/sdk`
+ * camelizes responses and snakeizes request bodies, so annotate an
+ * SDK-facing value with `Camelize<NftPositionsResponse>` (exported by
+ * `@opensea/sdk`) or the matching `@opensea/sdk` type rather than with
+ * `NftPositionsResponse`.
+ */
+export type NftPositionsResponse = Schemas["NftPositionsResponse"]
+
+/**
+ * Wire shape, snake_case as the API sends and accepts it. `@opensea/sdk`
+ * camelizes responses and snakeizes request bodies, so annotate an
  * SDK-facing value with `Camelize<NftResponse>` (exported by
  * `@opensea/sdk`) or the matching `@opensea/sdk` type rather than with
  * `NftResponse`.
@@ -3244,6 +3271,24 @@ export type Total = Schemas["Total"]
  * `TotalSpentResponse`.
  */
 export type TotalSpentResponse = Schemas["TotalSpentResponse"]
+
+/**
+ * Wire shape, snake_case as the API sends and accepts it. `@opensea/sdk`
+ * camelizes responses and snakeizes request bodies, so annotate an
+ * SDK-facing value with `Camelize<TraderLeaderboardResponse>` (exported by
+ * `@opensea/sdk`) or the matching `@opensea/sdk` type rather than with
+ * `TraderLeaderboardResponse`.
+ */
+export type TraderLeaderboardResponse = Schemas["TraderLeaderboardResponse"]
+
+/**
+ * Wire shape, snake_case as the API sends and accepts it. `@opensea/sdk`
+ * camelizes responses and snakeizes request bodies, so annotate an
+ * SDK-facing value with `Camelize<TraderLeaderboardRowResponse>` (exported by
+ * `@opensea/sdk`) or the matching `@opensea/sdk` type rather than with
+ * `TraderLeaderboardRowResponse`.
+ */
+export type TraderLeaderboardRowResponse = Schemas["TraderLeaderboardRowResponse"]
 
 /**
  * Wire shape, snake_case as the API sends and accepts it. `@opensea/sdk`

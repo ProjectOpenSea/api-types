@@ -1525,6 +1525,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v2/traders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get OpenSea token trader rankings
+         * @description Rank the top 200 public OpenSea accounts by token P&L from OpenSea trades only. Uses the site's existing periodically computed rankings. Other-platform activity and external accounts are excluded before ranking. Exact P&L ties use canonical account order. Profiles that are no longer public are omitted without renumbering ranks; pages may be short or empty and still provide a next cursor. Rankings may change between pages.
+         */
+        get: operations["get_trader_leaderboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v2/tools": {
         parameters: {
             query?: never;
@@ -2800,7 +2820,7 @@ export interface paths {
         };
         /**
          * Get token balances by account
-         * @description Get fungible token balances for a specific wallet address. Returns quantity (in display units, not raw/wei), USD value, and token metadata for each token held.
+         * @description Get fungible token balances for a wallet. Returns each balance as `quantity` in display units and `quantity_raw` in the token's smallest unit, plus its USD value and token metadata.
          */
         get: operations["get_token_balances_by_account"];
         put?: never;
@@ -3003,6 +3023,26 @@ export interface paths {
          * @description Get a paginated list of active offers made by a wallet address.
          */
         get: operations["get_profile_offers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/account/{address}/nft_positions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get NFT positions for a wallet
+         * @description Requires wallet identity authentication. Reads public onchain history for the requested wallet, which need not belong to the authenticated account. Covers verified collections only. Filters and sorts within the 1,000 most recently opened episodes in the requested state, not the wallet's complete history. Open positions use public collection top offers for valuation; lab-only estimates are not included. Unknown basis or valuation stays null. No aggregate totals are returned.
+         */
+        get: operations["get_nft_positions"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3634,8 +3674,24 @@ export interface components {
              * @example 0x1234567890abcdef1234567890abcdef12345678
              */
             address: string;
+            /**
+             * Format: int64
+             * @description Exact Solana compute unit limit (1 to 1400000), subject to the server priority fee cap. Only self-funded unsigned v0 swaps on Solana with one input and one output are supported. Omitted controls use existing defaults when available; unresolved budgets are rejected. Quoted network fees remain estimates.
+             * @example 300000
+             */
+            compute_unit_limit?: number | null;
+            /**
+             * @description Exact Solana compute unit price in micro-lamports, as a nonnegative decimal integer string. Explicit zero disables the priority fee. Only self-funded unsigned v0 swaps on Solana with one input and one output are supported. Subject to the server priority fee cap. Quoted network fees remain estimates.
+             * @example 50000
+             */
+            compute_unit_price_micro_lamports?: string | null;
             /** @description Tokens to swap from (at least one required) */
             from_assets: components["schemas"]["SwapAssetInput"][];
+            /**
+             * @description Exact canonical Jito tip in lamports, as a decimal integer string, subject to server tip limits. Omitted uses existing defaults; zero requests no canonical Jito tip and rejects routes requiring a tip or bundle. Requires one self-funded unsigned Solana v0 swap transaction. Positive tips require the caller to sign and submit the returned transaction as a Jito bundle and are incompatible with single_transaction_only.
+             * @example 10000
+             */
+            jito_tip_lamports?: string | null;
             /** @description Recipient address (defaults to sender address) */
             recipient?: string | null;
             /**
@@ -3644,19 +3700,31 @@ export interface components {
              */
             single_transaction_only?: boolean;
             /**
+             * Format: int32
+             * @description Requested slippage tolerance in basis points (0 to 5000, 50 = 0.5%). Provider limits and availability apply. Use only one slippage field.
+             * @example 50
+             */
+            slippage_bps?: number | null;
+            /**
              * Format: double
-             * @description Slippage tolerance as a decimal (0.0 to 0.5, default: 0.01)
+             * @deprecated
+             * @description Deprecated: use slippage_bps. Legacy slippage in percentage points (0 to 0.5, 0.15 = 0.15%). Defaults to 0.01 percentage points when neither slippage field is supplied.
              * @example 0.01
              */
             slippage_tolerance?: number | null;
+            /**
+             * @description Require Jupiter as the router for a one-to-one same-chain Solana swap. Normal provider eligibility still applies; unavailable routes fail without another router. This does not constrain Jupiter's downstream venues or program IDs.
+             * @enum {string|null}
+             */
+            swap_provider?: "jupiter" | null;
             /** @description Tokens to swap to (at least one required) */
             to_assets: components["schemas"]["SwapAssetInput"][];
             /**
-             * @description Solana output format. serialized returns an unsigned base64 v0 transaction with blockhash expiry. Only wallet-funded transactions requiring the sender signature alone are supported; unsupported transactions fail without an instructions-only fallback. EVM transactions are unchanged.
+             * @description Solana output format: instructions (default), serialized (unsigned base64 v0), or serialized_v1 (unsigned base64 v1). Use serialized_v1 only with a signer and submission endpoint that support v1, for same-chain Solana swaps without compute unit or Jito tip overrides. Serialized modes include blockhash expiry and support only wallet-funded transactions requiring the sender signature alone. Unsupported v1 requests fail without downgrading. EVM transactions are unchanged with instructions or serialized.
              * @default instructions
              * @enum {string}
              */
-            transaction_format?: "instructions" | "serialized";
+            transaction_format?: "instructions" | "serialized" | "serialized_v1";
         };
         /** @description An account referenced by a Solana instruction */
         SvmInstructionAccountResponse: {
@@ -3735,9 +3803,9 @@ export interface components {
              */
             priority_fee_lamports?: string | null;
         };
-        /** @description Instructions for a Solana v0 transaction. In instructions mode the client supplies a recent blockhash; serialized mode also returns ready-to-sign unsigned bytes and their expiry. */
+        /** @description Solana instructions or a ready-to-sign unsigned transaction with blockhash expiry. In instructions mode the client supplies a recent blockhash. */
         SvmTransactionDetailsResponse: {
-            /** @description Base58-encoded address lookup tables the compiled message must reference to stay under the transaction size limit */
+            /** @description Base58-encoded address lookup tables used for v0 compilation. V1 messages have no lookup tables; ignore this field when transaction_version is v1. */
             address_lookup_tables: string[];
             /** @description Recent blockhash embedded in serialized_transaction */
             blockhash?: string | null;
@@ -3754,10 +3822,15 @@ export interface components {
             marketplace_fee_transfer?: components["schemas"]["SvmMarketplaceFeeTransferResponse"] | null;
             /** @description True when the transaction must be submitted as a Jito bundle */
             requires_jito_bundle: boolean;
-            /** @description Base64-encoded unsigned Solana v0 transaction, present when transaction_format=serialized. Sign without rebuilding the message. Request a new quote after last_valid_block_height. */
+            /** @description Base64-encoded unsigned Solana transaction, present when transaction_format is serialized (v0) or serialized_v1 (v1). Sign without rebuilding from the instructions. Request a new quote after last_valid_block_height. */
             serialized_transaction?: string | null;
             /** @description Present only when the transaction may be compiled as a v1 message. A v1 compiler drops the ComputeBudget instructions from `instructions` and places these values in the message header; legacy/v0 compilers ignore this field */
             transaction_config?: components["schemas"]["SvmTransactionConfigResponse"] | null;
+            /**
+             * @description Present only for serialized_v1; identifies the version of serialized_transaction.
+             * @enum {string}
+             */
+            transaction_version?: "v1";
         };
         /** @description A cost component of the swap */
         SwapCostResponse: {
@@ -3783,7 +3856,7 @@ export interface components {
         /** @description Price impact of the swap */
         SwapPriceImpact: {
             /**
-             * @description Price impact as a percentage (negative means user loses value)
+             * @description Price impact in percentage points. A value of -0.08 means a 0.08% loss in value.
              * @example -0.08
              */
             percent: string;
@@ -3813,10 +3886,17 @@ export interface components {
             price_impact?: components["schemas"]["SwapPriceImpact"] | null;
             /**
              * Format: double
-             * @description Recommended slippage tolerance based on volatility analysis (null if unavailable)
+             * @deprecated
+             * @description Deprecated: use recommended_slippage_bps. Recommended slippage in percentage points (2.0 = 2%), based on volatility analysis. Null if unavailable.
              * @example 2
              */
             recommended_slippage?: number | null;
+            /**
+             * Format: int32
+             * @description Recommended slippage in basis points (200 = 2%), the same value as recommended_slippage. Null if unavailable.
+             * @example 200
+             */
+            recommended_slippage_bps?: number | null;
             /**
              * Format: int32
              * @description Recommended delay in milliseconds before re-requesting this quote; absent when there is no actionable route
@@ -3828,8 +3908,15 @@ export interface components {
             /** @description Successful routes in execution order with raw token quantities. Intermediate route outputs are not additional final receipts. Failed routes are described in route_errors. */
             routes: components["schemas"]["SwapRouteAmountsResponse"][];
             /**
+             * Format: int32
+             * @description Slippage tolerance in basis points (50 = 0.5%), the same value as slippage_tolerance
+             * @example 50
+             */
+            slippage_bps: number;
+            /**
              * Format: double
-             * @description Slippage tolerance as a decimal (e.g. 0.01 = 1%)
+             * @deprecated
+             * @description Deprecated: use slippage_bps. Slippage tolerance in percentage points (0.15 = 0.15%)
              * @example 0.01
              */
             slippage_tolerance: number;
@@ -4085,32 +4172,57 @@ export interface components {
             imageType: "profile_picture" | "banner_image";
         };
         ConsiderationItem: {
+            /**
+             * @description Item amount in its smallest unit, as a decimal integer string (e.g. wei for ETH or 1 for an ERC-721).
+             * @example 1000000000000000000
+             */
             endAmount: string;
             identifierOrCriteria: string;
             /** Format: int32 */
             itemType: number;
             recipient: string;
+            /**
+             * @description Item amount in its smallest unit, as a decimal integer string (e.g. wei for ETH or 1 for an ERC-721).
+             * @example 1000000000000000000
+             */
             startAmount: string;
             token: string;
         };
         OfferItem: {
+            /**
+             * @description Item amount in its smallest unit, as a decimal integer string (e.g. wei for ETH or 1 for an ERC-721).
+             * @example 1
+             */
             endAmount: string;
             identifierOrCriteria: string;
             /** Format: int32 */
             itemType: number;
+            /**
+             * @description Item amount in its smallest unit, as a decimal integer string (e.g. wei for ETH or 1 for an ERC-721).
+             * @example 1
+             */
             startAmount: string;
             token: string;
         };
+        /** @description Parameters for creating a Seaport listing or offer on OpenSea. Use the same value for each item's `startAmount` and `endAmount`. */
         SeaportParameters: {
             conduitKey: string;
             consideration: components["schemas"]["ConsiderationItem"][];
             counter: string;
+            /**
+             * @description Order end as a Unix timestamp in seconds, encoded as a decimal integer string
+             * @example 1777420800
+             */
             endTime: string;
             offer: components["schemas"]["OfferItem"][];
             offerer: string;
             /** Format: int32 */
             orderType: number;
             salt: string;
+            /**
+             * @description Order start as a Unix timestamp in seconds, encoded as a decimal integer string
+             * @example 1777334400
+             */
             startTime: string;
             /** Format: int32 */
             totalOriginalConsiderationItems: number;
@@ -5963,6 +6075,27 @@ export interface components {
             /** @description One entry per text trait value and payment currency that has at least one active listing, ordered by trait type, then value, then price. Numeric traits are not enumerated here; see GET /api/v2/traits/{slug} for their min/max range. */
             floors: components["schemas"]["TraitFloorResponse"][];
         };
+        /** @description OpenSea-only token P&L leaderboard */
+        TraderLeaderboardResponse: {
+            next?: string | null;
+            traders: components["schemas"]["TraderLeaderboardRowResponse"][];
+        };
+        TraderLeaderboardRowResponse: {
+            address: string;
+            display_name?: string | null;
+            /** @description USD invested over the window, null when the source has not computed it */
+            invested_usd?: string | null;
+            is_verified: boolean;
+            profile_image_url?: string | null;
+            profile_url: string;
+            /** Format: int32 */
+            rank: number;
+            /** @description Realized P&L plus change in open-position value over the window, in USD */
+            total_pnl_usd: string;
+            /** @description Change in open-position value over the window, in USD */
+            unrealized_pnl_usd: string;
+            username?: string | null;
+        };
         ToolListItemResponse: {
             created_at: string;
             creator: string;
@@ -7787,6 +7920,11 @@ export interface components {
              */
             quantity: string;
             /**
+             * @description Exact token balance in the token's smallest unit, encoded as a decimal integer string
+             * @example 1500000
+             */
+            quantity_raw?: string;
+            /**
              * @description USD value of quote token reserves in the top liquidity pool paired with a curated quote token
              * @example 125000.5
              */
@@ -8132,6 +8270,42 @@ export interface components {
             /** @description 24-hour volume in USD */
             volume_24h?: number | null;
         };
+        NftPositionItemResponse: {
+            chain: string;
+            contract: string;
+            identifier: string;
+        };
+        NftPositionResponse: {
+            /**
+             * Format: double
+             * @description Unix timestamp in seconds, including fractional seconds
+             */
+            acquired_at?: number | null;
+            /** @enum {string|null} */
+            acquisition_type?: "PURCHASE" | "MINT" | "TRANSFER" | null;
+            cost_basis_usd?: string | null;
+            has_synthetic_basis: boolean;
+            /** @description NFT identity. Null when unavailable or hidden by Trust & Safety. */
+            item?: components["schemas"]["NftPositionItemResponse"] | null;
+            position_value_usd?: string | null;
+            proceeds_usd?: string | null;
+            quantity: string;
+            realized_pnl_usd?: string | null;
+            /**
+             * Format: double
+             * @description Return as a fraction of cost basis, not a percentage.
+             */
+            return_percentage?: number | null;
+            /** @enum {string} */
+            state: "OPEN" | "CLOSED";
+            unrealized_pnl_usd?: string | null;
+            /** @enum {string|null} */
+            valuation_method?: "COLLECTION_TOP_OFFER" | "ESTIMATED_VALUE" | null;
+        };
+        NftPositionsResponse: {
+            next?: string | null;
+            positions: components["schemas"]["NftPositionResponse"][];
+        };
         ProfileCollectionResponse: {
             /** @description Wide image for the collection, and the only wide image on this API. Use it for a header or hero slot; image_url is square and will not fill one. On the single-collection endpoint it is the collection's hero image, else its hero video's poster, else its banner; on list endpoints it is the banner. Always a still image: a video gets a frame from it, or null when no still can be derived. */
             banner_image_url?: string | null;
@@ -8311,7 +8485,10 @@ export interface components {
             content?: never;
         };
     };
-    parameters: never;
+    parameters: {
+        /** @description Client-generated UUID identifying a single logical write so retries return the original result without creating duplicates. */
+        IdempotencyKey: string;
+    };
     requestBodies: never;
     headers: {
         /** @description Maximum requests per rate limit window */
@@ -13601,6 +13778,68 @@ export interface operations {
             };
         };
     };
+    get_trader_leaderboard: {
+        parameters: {
+            query?: {
+                limit?: number;
+                cursor?: string;
+                timeframe?: "one_day" | "seven_days" | "thirty_days";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Ranked public traders */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TraderLeaderboardResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["V1ErrorWrapper"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["V1ErrorWrapper"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["V1ErrorWrapper"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["V1ErrorWrapper"];
+                };
+            };
+            500: components["responses"]["InternalError"];
+        };
+    };
     list_tools: {
         parameters: {
             query?: {
@@ -14194,7 +14433,8 @@ export interface operations {
                  */
                 address: string;
                 /**
-                 * @description Slippage tolerance (0.0 to 0.5, default: 0.01)
+                 * @deprecated
+                 * @description Deprecated: use slippage_bps. Legacy slippage in percentage points (0 to 0.5, 0.15 = 0.15%). Defaults to 0.01 percentage points when neither slippage field is supplied.
                  * @example 0.01
                  */
                 slippage?: number;
@@ -14203,10 +14443,29 @@ export interface operations {
                  * @example 0x1234567890abcdef1234567890abcdef12345678
                  */
                 recipient?: string;
-                /** @description Solana output format: instructions (default) or serialized (unsigned base64 v0 transaction with blockhash expiry). Serialized mode supports wallet-funded transactions requiring only the sender signature and fails instead of falling back when unsupported. EVM transactions are unchanged. */
-                transaction_format?: "instructions" | "serialized";
+                /**
+                 * @description Exact Solana compute unit limit (1 to 1400000), subject to the server priority fee cap. Only self-funded unsigned v0 swaps on Solana with one input and one output are supported. Omitted controls use existing defaults when available; unresolved budgets are rejected. Quoted network fees remain estimates.
+                 * @example 300000
+                 */
+                compute_unit_limit?: number;
+                /**
+                 * @description Exact Solana compute unit price in micro-lamports, as a nonnegative decimal integer string. Explicit zero disables the priority fee. Only self-funded unsigned v0 swaps on Solana with one input and one output are supported. Subject to the server priority fee cap. Quoted network fees remain estimates.
+                 * @example 50000
+                 */
+                compute_unit_price_micro_lamports?: string;
+                /** @description Exact canonical Jito tip in lamports, as a decimal integer string, subject to server tip limits. Omitted uses existing defaults; zero requests no canonical Jito tip and rejects routes requiring a tip or bundle. Requires one self-funded unsigned Solana v0 swap transaction. Positive tips require the caller to sign and submit the returned transaction as a Jito bundle and are incompatible with single_transaction_only. */
+                jito_tip_lamports?: string;
+                /** @description Solana output format: instructions (default), serialized (unsigned base64 v0), or serialized_v1 (unsigned base64 v1). Use serialized_v1 only with a signer and submission endpoint that support v1, for same-chain Solana swaps without compute unit or Jito tip overrides. Serialized modes include blockhash expiry and support only wallet-funded transactions requiring the sender signature alone. Unsupported v1 requests fail without downgrading. EVM transactions are unchanged with instructions or serialized. */
+                transaction_format?: "instructions" | "serialized" | "serialized_v1";
                 /** @description Require the selected route to use one same-chain transaction without additional signing steps, bundles, or relayer fulfillment. Returns SINGLE_TRANSACTION_UNAVAILABLE when unsupported; does not retry other routes. */
                 single_transaction_only?: boolean;
+                /** @description Require Jupiter as the router for a one-to-one same-chain Solana swap. Normal provider eligibility still applies; unavailable routes fail without another router. This does not constrain Jupiter's downstream venues or program IDs. */
+                swap_provider?: "jupiter";
+                /**
+                 * @description Requested slippage tolerance in basis points (0 to 5000, 50 = 0.5%). Provider limits and availability apply. Use only one slippage field.
+                 * @example 50
+                 */
+                slippage_bps?: number;
             };
             header?: never;
             path?: never;
@@ -18880,6 +19139,88 @@ export interface operations {
                 };
             };
             500: components["responses"]["InternalError"];
+        };
+    };
+    get_nft_positions: {
+        parameters: {
+            query?: {
+                state?: "OPEN" | "CLOSED";
+                chains?: components["schemas"]["ChainIdentifier"][];
+                sort_by?: "RECENT" | "OLDEST" | "HIGHEST_PNL" | "LOWEST_PNL";
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path: {
+                address: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["NftPositionsResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["V1ErrorWrapper"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["V1ErrorWrapper"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["V1ErrorWrapper"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["V1ErrorWrapper"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["V1ErrorWrapper"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["V1ErrorWrapper"];
+                };
+            };
         };
     };
     get_profile_listings: {

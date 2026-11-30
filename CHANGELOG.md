@@ -1,5 +1,14 @@
 # @opensea/api-types
 
+## 0.20.3
+
+### Patch Changes
+
+- 5175d71: Expose the Jupiter router selector and Solana compute budget and Jito tip controls for the existing swap quote and execute endpoints.
+- c035470: Sync the live OpenAPI contract: swap quote and execute accept `slippage_bps` (0 to 5000 basis points), swap quotes report `slippage_bps` and `recommended_slippage_bps`, and the percentage-point slippage fields are marked deprecated. Token balances add `quantity_raw`, and Seaport order parameters gain field descriptions.
+- 69e833d: Sync Solana v1 transaction format and idempotency parameter types from the API spec.
+- 9b905ae: Sync the live OpenAPI contract for the OpenSea-only token trader leaderboard and authenticated NFT positions, along with the latest optional Solana swap fields.
+
 ## 0.20.2
 
 ### Patch Changes
