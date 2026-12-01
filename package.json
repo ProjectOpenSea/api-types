@@ -1,6 +1,6 @@
 {
   "name": "@opensea/api-types",
-  "version": "0.20.4",
+  "version": "0.20.5",
   "description": "Auto-generated TypeScript types from the OpenSea API OpenAPI spec",
   "license": "MIT",
   "author": "OpenSea Developers",
@@ -51,6 +51,6 @@
     "@biomejs/biome": "2.5.2"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=22.0.0"
   }
 }

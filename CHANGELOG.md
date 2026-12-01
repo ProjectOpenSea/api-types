@@ -1,5 +1,11 @@
 # @opensea/api-types
 
+## 0.20.5
+
+### Patch Changes
+
+- 88c1ee2: Raise `engines.node` from `>=18.0.0` to `>=22.0.0`. Node 18 and 20 are past end of life, and Node 22 is the oldest supported LTS line.
+
 ## 0.20.4
 
 ### Patch Changes
