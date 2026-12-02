@@ -6791,6 +6791,11 @@ export interface components {
             /** Format: int64 */
             event_timestamp: number;
             event_type: string;
+            /**
+             * @description Marketplace where the sale happened, such as `opensea`, `blur`, or `magiceden`. Null when the sale has no marketplace attribution, for example an EVM Seaport fill whose calldata carries no marketplace tag.
+             * @example opensea
+             */
+            marketplace?: string | null;
             nft?: components["schemas"]["Nft"] | null;
             order_hash?: string;
             payment?: components["schemas"]["Payment"];
@@ -14993,6 +14998,8 @@ export interface operations {
                  */
                 limit?: number;
                 next?: string;
+                /** @description Contract address of the NFT. Must be one of the collection's contracts. Required when the identifier exists in more than one of them. */
+                contract_address?: string;
             };
             header?: never;
             path: {
@@ -15048,7 +15055,10 @@ export interface operations {
     };
     get_best_offer_nft: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Contract address of the NFT. Must be one of the collection's contracts. Required when the identifier exists in more than one of them. */
+                contract_address?: string;
+            };
             header?: never;
             path: {
                 /** @description Unique string to identify a collection on OpenSea */
@@ -15410,6 +15420,8 @@ export interface operations {
             query?: {
                 /** @description Whether to include private listings; defaults to false */
                 include_private_listings?: boolean;
+                /** @description Contract address of the NFT. Must be one of the collection's contracts. Required when the identifier exists in more than one of them. */
+                contract_address?: string;
             };
             header?: never;
             path: {
@@ -15851,6 +15863,11 @@ export interface operations {
                  * @example ethereum
                  */
                 chain?: components["schemas"]["ChainIdentifier"];
+                /**
+                 * @description Only show events for the collection with this slug
+                 * @example boredapeyachtclub
+                 */
+                collection?: string;
                 /**
                  * @description Number of items to return per page
                  * @example 20

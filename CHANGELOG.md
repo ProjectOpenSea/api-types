@@ -1,5 +1,11 @@
 # @opensea/api-types
 
+## 0.20.6
+
+### Patch Changes
+
+- c8a64d5: Sync the OpenAPI spec: sale events gain a nullable `marketplace`, `GET /api/v2/events/accounts/{address}` takes a `collection` slug, and the collection-scoped NFT offer and best-listing endpoints take an optional `contract_address`.
+
 ## 0.20.5
 
 ### Patch Changes

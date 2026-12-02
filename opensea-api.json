@@ -9490,6 +9490,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "contract_address",
+            "in": "query",
+            "description": "Contract address of the NFT. Must be one of the collection's contracts. Required when the identifier exists in more than one of them.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -9566,6 +9575,15 @@
             "in": "path",
             "description": "NFT token id",
             "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "contract_address",
+            "in": "query",
+            "description": "Contract address of the NFT. Must be one of the collection's contracts. Required when the identifier exists in more than one of them.",
+            "required": false,
             "schema": {
               "type": "string"
             }
@@ -10335,6 +10353,15 @@
             "required": false,
             "schema": {
               "type": "boolean"
+            }
+          },
+          {
+            "name": "contract_address",
+            "in": "query",
+            "description": "Contract address of the NFT. Must be one of the collection's contracts. Required when the identifier exists in more than one of them.",
+            "required": false,
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -11133,6 +11160,16 @@
               "$ref": "#/components/schemas/ChainIdentifier"
             },
             "example": "ethereum"
+          },
+          {
+            "name": "collection",
+            "in": "query",
+            "description": "Only show events for the collection with this slug",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "boredapeyachtclub"
           },
           {
             "name": "limit",
@@ -25040,6 +25077,11 @@
               },
               "event_type": {
                 "type": "string"
+              },
+              "marketplace": {
+                "type": ["string", "null"],
+                "description": "Marketplace where the sale happened, such as `opensea`, `blur`, or `magiceden`. Null when the sale has no marketplace attribution, for example an EVM Seaport fill whose calldata carries no marketplace tag.",
+                "example": "opensea"
               },
               "nft": {
                 "anyOf": [
