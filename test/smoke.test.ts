@@ -127,6 +127,7 @@ describe("@opensea/api-types smoke tests", () => {
     expect(AUTH_SCOPES.map(scope => scope.name)).toEqual([
       "read:eligibility",
       "read:favorites",
+      "read:packs",
       "read:social",
       "read:tools",
       "read:wallets",
@@ -140,6 +141,12 @@ describe("@opensea/api-types smoke tests", () => {
       "write:profile",
       "write:wallets",
     ])
+    expect(AUTH_SCOPES.find(scope => scope.name === "read:packs")).toEqual(
+      expect.objectContaining({
+        group: "read",
+        endpoints: ["/api/v2/account/{address}/pack_rips"],
+      }),
+    )
     expect(AUTH_SCOPES.find(scope => scope.name === "write:profile")).toEqual(
       expect.objectContaining({
         group: "write",

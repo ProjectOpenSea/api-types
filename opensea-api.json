@@ -3793,6 +3793,9 @@
               }
             }
           },
+          "429": {
+            "$ref": "#/components/responses/RateLimit"
+          },
           "500": {
             "$ref": "#/components/responses/InternalError"
           },
@@ -4378,6 +4381,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimit"
           },
           "500": {
             "$ref": "#/components/responses/InternalError"
@@ -9074,6 +9080,143 @@
           },
           "500": {
             "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/api/v2/packs/pulls": {
+      "get": {
+        "tags": ["NFT Endpoints"],
+        "summary": "Get recent pack pulls",
+        "description": "Returns public pack pulls, newest first. Pulls whose item is hidden by Trust & Safety are omitted. Keep every filter the same across pages.",
+        "operationId": "get_pack_pulls",
+        "parameters": [
+          {
+            "name": "window",
+            "in": "query",
+            "description": "Only pulls within this window: day, week, month or all.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pack_id",
+            "in": "query",
+            "description": "Only pulls from this pack.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 64,
+              "minLength": 1
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "description": "Only pulls from packs in these categories.",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 10,
+              "minItems": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 24,
+              "maximum": 24,
+              "minimum": 1,
+              "example": null
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PackPullsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorWrapper"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorWrapper"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorWrapper"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorWrapper"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorWrapper"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorWrapper"
+                }
+              }
+            }
           }
         }
       }
@@ -14263,6 +14406,82 @@
         }
       }
     },
+    "/api/v2/auth/keys/info": {
+      "get": {
+        "tags": ["Auth Endpoints"],
+        "summary": "Get API key info",
+        "description": "Validates the supplied X-API-KEY and returns its configured read, write, and fulfillment rates and expiration. Unconfigured rates are omitted, as is the expiration if the key does not expire. The request uses the normal read quota and may be subject to other rate limits. The key and account details are not returned.",
+        "operationId": "get_api_key_info",
+        "responses": {
+          "200": {
+            "description": "API key is valid; its configured rates and expiration are returned",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiKeyInfoResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorWrapper"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorWrapper"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorWrapper"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorWrapper"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimit"
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorWrapper"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v2/accounts/{address_or_username}": {
       "get": {
         "tags": ["Account Endpoints"],
@@ -15773,6 +15992,148 @@
         ],
         "x-opensea-auth-required": true,
         "x-opensea-auth-scopes": ["read:favorites"]
+      }
+    },
+    "/api/v2/account/{address}/pack_rips": {
+      "get": {
+        "tags": ["Account Endpoints"],
+        "summary": "Get pack rip history",
+        "description": "Requires a wallet token with read:packs; the address must belong to the authenticated account. Returns the account's ripped packs, newest first. Keep every filter the same across pages.",
+        "operationId": "get_account_pack_rips",
+        "parameters": [
+          {
+            "name": "address",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "outcome",
+            "in": "query",
+            "description": "all (default), sold_back or not_sold_back.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "description": "Only rips of packs in these categories.",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 10,
+              "minItems": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 50,
+              "maximum": 50,
+              "minimum": 1,
+              "example": null
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PackRipsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorWrapper"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorWrapper"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorWrapper"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorWrapper"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorWrapper"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorWrapper"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": [],
+            "WalletAuth": ["read:packs"]
+          }
+        ],
+        "x-opensea-auth-required": true,
+        "x-opensea-auth-scopes": ["read:packs"]
       }
     },
     "/api/v2/account/{address}/offers_received": {
@@ -24632,6 +24993,84 @@
         },
         "required": ["collections"]
       },
+      "PackPullCardResponse": {
+        "type": "object",
+        "properties": {
+          "grade": {
+            "type": ["string", "null"],
+            "description": "Grading company and grade, e.g. PSA 10."
+          },
+          "image_url": {
+            "type": ["string", "null"]
+          },
+          "item_name": {
+            "type": ["string", "null"]
+          },
+          "name": {
+            "type": "string"
+          },
+          "short_name": {
+            "type": ["string", "null"]
+          }
+        },
+        "required": ["name"]
+      },
+      "PackPullResponse": {
+        "type": "object",
+        "properties": {
+          "card": {
+            "$ref": "#/components/schemas/PackPullCardResponse"
+          },
+          "id": {
+            "type": "string",
+            "description": "The pull's identifier, as in its share URL."
+          },
+          "pack_id": {
+            "type": "string"
+          },
+          "pack_name": {
+            "type": "string"
+          },
+          "pack_thumbnail_url": {
+            "type": ["string", "null"]
+          },
+          "price_paid_usd": {
+            "type": "string"
+          },
+          "ripped_at": {
+            "type": "number",
+            "format": "double",
+            "description": "Unix timestamp in seconds, including fractional seconds"
+          },
+          "share_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "card",
+          "id",
+          "pack_id",
+          "pack_name",
+          "price_paid_usd",
+          "ripped_at",
+          "share_url"
+        ]
+      },
+      "PackPullsResponse": {
+        "type": "object",
+        "properties": {
+          "next": {
+            "type": ["string", "null"]
+          },
+          "pulls": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PackPullResponse"
+            }
+          }
+        },
+        "required": ["pulls"]
+      },
       "GetOrderResponse": {
         "type": "object",
         "properties": {
@@ -27371,6 +27810,42 @@
         },
         "required": ["nfts"]
       },
+      "ApiKeyInfoRateLimitsResponse": {
+        "type": "object",
+        "description": "Rates configured for the API key; unconfigured rates are omitted",
+        "properties": {
+          "fulfillment": {
+            "type": "string",
+            "description": "Configured fulfillment rate",
+            "example": "5/m"
+          },
+          "read": {
+            "type": "string",
+            "description": "Configured read rate",
+            "example": "600/h"
+          },
+          "write": {
+            "type": "string",
+            "description": "Configured write rate",
+            "example": "30/h"
+          }
+        }
+      },
+      "ApiKeyInfoResponse": {
+        "type": "object",
+        "description": "Information about the API key used for this request",
+        "properties": {
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Expiration time, omitted if the key does not expire"
+          },
+          "rate_limits": {
+            "$ref": "#/components/schemas/ApiKeyInfoRateLimitsResponse"
+          }
+        },
+        "required": ["rate_limits"]
+      },
       "AccountResponse": {
         "type": "object",
         "properties": {
@@ -28255,6 +28730,154 @@
           }
         }
       },
+      "PackRipBuybackResponse": {
+        "type": "object",
+        "properties": {
+          "payout_amount_usdc": {
+            "type": ["string", "null"]
+          },
+          "payout_transaction_hash": {
+            "type": ["string", "null"]
+          },
+          "recorded_at": {
+            "type": "number",
+            "format": "double",
+            "description": "Unix timestamp in seconds, including fractional seconds"
+          }
+        },
+        "required": ["recorded_at"]
+      },
+      "PackRipCardResponse": {
+        "type": "object",
+        "properties": {
+          "chain": {
+            "type": ["string", "null"],
+            "description": "EVM chain of the card's token; null when it has none or unknown."
+          },
+          "contract": {
+            "type": ["string", "null"]
+          },
+          "image_url": {
+            "type": ["string", "null"]
+          },
+          "name": {
+            "type": "string"
+          },
+          "solana_mint_address": {
+            "type": "string",
+            "description": "The card's Solana mint address."
+          },
+          "token_id": {
+            "type": ["string", "null"]
+          }
+        },
+        "required": ["name", "solana_mint_address"]
+      },
+      "PackRipOwnerResponse": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string"
+          },
+          "chain": {
+            "type": "string"
+          },
+          "indexed": {
+            "type": "boolean",
+            "description": "False while OpenSea has not indexed the card, when the buyer wallet stands in."
+          }
+        },
+        "required": ["address", "chain", "indexed"]
+      },
+      "PackRipResponse": {
+        "type": "object",
+        "properties": {
+          "buyback": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PackRipBuybackResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The settled sell-back; set when outcome is sold_back."
+          },
+          "buyer_wallet": {
+            "type": "string"
+          },
+          "card": {
+            "$ref": "#/components/schemas/PackRipCardResponse"
+          },
+          "outcome": {
+            "type": "string",
+            "description": "sold_back, or unknown when no sell-back was recorded."
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PackRipOwnerResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The wallet holding the card; null when unknown."
+          },
+          "pack_id": {
+            "type": "string"
+          },
+          "pack_name": {
+            "type": "string"
+          },
+          "pack_thumbnail_url": {
+            "type": ["string", "null"]
+          },
+          "price_usd": {
+            "type": "string"
+          },
+          "pull": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PackPullResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The rip's public pull; null while it is not public."
+          },
+          "ripped_at": {
+            "type": "number",
+            "format": "double",
+            "description": "Unix timestamp in seconds, including fractional seconds"
+          }
+        },
+        "required": [
+          "buyer_wallet",
+          "card",
+          "outcome",
+          "pack_id",
+          "pack_name",
+          "price_usd",
+          "ripped_at"
+        ]
+      },
+      "PackRipsResponse": {
+        "type": "object",
+        "properties": {
+          "next": {
+            "type": ["string", "null"]
+          },
+          "rips": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PackRipResponse"
+            }
+          }
+        },
+        "required": ["rips"]
+      },
       "NftPositionItemResponse": {
         "type": "object",
         "properties": {
@@ -28529,6 +29152,7 @@
         "enum": [
           "read:eligibility",
           "read:favorites",
+          "read:packs",
           "read:social",
           "read:tools",
           "read:wallets",
@@ -28546,6 +29170,7 @@
         "x-enum-descriptions": [
           "Check drop eligibility for authenticated wallet",
           "View favorites and watchlist for authenticated account",
+          "View pack rip history, with prices and sell-back outcomes, for every wallet linked to the authenticated account",
           "View follows, watches, followers, and following for the authenticated account",
           "View saved tools and toolkits for the authenticated account",
           "View wallet state for the authenticated account, currently agent ownership relationships including pending proposals",
@@ -28562,6 +29187,7 @@
         "x-enum-display-names": [
           "Check drop eligibility",
           "View favorites and watchlist",
+          "View pack rips",
           "View social relationships",
           "View saved tools and toolkits",
           "View linked wallets and agent relationships",
@@ -28576,6 +29202,7 @@
           "Manage linked wallets"
         ],
         "x-enum-groups": [
+          "read",
           "read",
           "read",
           "read",
@@ -28598,6 +29225,7 @@
             "/api/v2/account/{address}/token_watchlist",
             "/api/v2/account/{address}/perpetual_watchlist"
           ],
+          ["/api/v2/account/{address}/pack_rips"],
           [
             "/api/v2/accounts/{address_or_username}/relationship",
             "/api/v2/accounts/{address_or_username}/followers",
@@ -28679,6 +29307,7 @@
         "x-enum-mcp-tools": [
           ["check_drop_eligibility"],
           ["get_favorites"],
+          [],
           ["view_social_graph"],
           ["list_saved_tools"],
           ["get_agent_relationships"],

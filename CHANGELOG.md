@@ -1,5 +1,12 @@
 # @opensea/api-types
 
+## 0.20.7
+
+### Patch Changes
+
+- 020310e: Sync the API specification for recent pack pulls, API key information, and drop mint rate limits.
+- f0fe2ff: Sync the account pack rip history OpenAPI types and recognize the `read:packs` wallet auth scope.
+
 ## 0.20.6
 
 ### Patch Changes

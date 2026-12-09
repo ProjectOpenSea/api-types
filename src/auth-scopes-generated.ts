@@ -27,6 +27,14 @@ export const AUTH_SCOPES = [
     mcpTools: ["get_favorites"],
   },
   {
+    name: "read:packs",
+    displayName: "View pack rips",
+    description: "View pack rip history, with prices and sell-back outcomes, for every wallet linked to the authenticated account",
+    group: "read",
+    endpoints: ["/api/v2/account/{address}/pack_rips"],
+    mcpTools: [],
+  },
+  {
     name: "read:social",
     displayName: "View social relationships",
     description: "View follows, watches, followers, and following for the authenticated account",

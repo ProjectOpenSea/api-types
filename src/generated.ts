@@ -1789,6 +1789,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v2/packs/pulls": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get recent pack pulls
+         * @description Returns public pack pulls, newest first. Pulls whose item is hidden by Trust & Safety are omitted. Keep every filter the same across pages.
+         */
+        get: operations["get_pack_pulls"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v2/orders/chain/{chain}/protocol/{protocol_address}/{order_hash}": {
         parameters: {
             query?: never;
@@ -2697,6 +2717,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v2/auth/keys/info": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get API key info
+         * @description Validates the supplied X-API-KEY and returns its configured read, write, and fulfillment rates and expiration. Unconfigured rates are omitted, as is the expiration if the key does not expire. The request uses the normal read quota and may be subject to other rate limits. The key and account details are not returned.
+         */
+        get: operations["get_api_key_info"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v2/accounts/{address_or_username}": {
         parameters: {
             query?: never;
@@ -2983,6 +3023,26 @@ export interface paths {
          * @description Get the perpetual futures watched by the authenticated account. Requires wallet identity authentication; the requested address must belong to the authenticated account.
          */
         get: operations["get_account_perpetual_watchlist"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/account/{address}/pack_rips": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get pack rip history
+         * @description Requires a wallet token with read:packs; the address must belong to the authenticated account. Returns the account's ripped packs, newest first. Keep every filter the same across pages.
+         */
+        get: operations["get_account_pack_rips"];
         put?: never;
         post?: never;
         delete?: never;
@@ -6647,6 +6707,33 @@ export interface components {
         TopPfpCollectionsResponse: {
             collections: components["schemas"]["TopPfpCollectionResponse"][];
         };
+        PackPullCardResponse: {
+            /** @description Grading company and grade, e.g. PSA 10. */
+            grade?: string | null;
+            image_url?: string | null;
+            item_name?: string | null;
+            name: string;
+            short_name?: string | null;
+        };
+        PackPullResponse: {
+            card: components["schemas"]["PackPullCardResponse"];
+            /** @description The pull's identifier, as in its share URL. */
+            id: string;
+            pack_id: string;
+            pack_name: string;
+            pack_thumbnail_url?: string | null;
+            price_paid_usd: string;
+            /**
+             * Format: double
+             * @description Unix timestamp in seconds, including fractional seconds
+             */
+            ripped_at: number;
+            share_url: string;
+        };
+        PackPullsResponse: {
+            next?: string | null;
+            pulls: components["schemas"]["PackPullResponse"][];
+        };
         GetOrderResponse: {
             order: components["schemas"]["Listing"] | components["schemas"]["Offer"];
         };
@@ -7800,6 +7887,33 @@ export interface components {
             next?: string | null;
             nfts: components["schemas"]["AccountNft"][];
         };
+        /** @description Rates configured for the API key; unconfigured rates are omitted */
+        ApiKeyInfoRateLimitsResponse: {
+            /**
+             * @description Configured fulfillment rate
+             * @example 5/m
+             */
+            fulfillment?: string;
+            /**
+             * @description Configured read rate
+             * @example 600/h
+             */
+            read?: string;
+            /**
+             * @description Configured write rate
+             * @example 30/h
+             */
+            write?: string;
+        };
+        /** @description Information about the API key used for this request */
+        ApiKeyInfoResponse: {
+            /**
+             * Format: date-time
+             * @description Expiration time, omitted if the key does not expire
+             */
+            expires_at?: string;
+            rate_limits: components["schemas"]["ApiKeyInfoRateLimitsResponse"];
+        };
         AccountResponse: {
             address: string;
             banner_image_url?: string | null;
@@ -8275,6 +8389,56 @@ export interface components {
             /** @description 24-hour volume in USD */
             volume_24h?: number | null;
         };
+        PackRipBuybackResponse: {
+            payout_amount_usdc?: string | null;
+            payout_transaction_hash?: string | null;
+            /**
+             * Format: double
+             * @description Unix timestamp in seconds, including fractional seconds
+             */
+            recorded_at: number;
+        };
+        PackRipCardResponse: {
+            /** @description EVM chain of the card's token; null when it has none or unknown. */
+            chain?: string | null;
+            contract?: string | null;
+            image_url?: string | null;
+            name: string;
+            /** @description The card's Solana mint address. */
+            solana_mint_address: string;
+            token_id?: string | null;
+        };
+        PackRipOwnerResponse: {
+            address: string;
+            chain: string;
+            /** @description False while OpenSea has not indexed the card, when the buyer wallet stands in. */
+            indexed: boolean;
+        };
+        PackRipResponse: {
+            /** @description The settled sell-back; set when outcome is sold_back. */
+            buyback?: components["schemas"]["PackRipBuybackResponse"] | null;
+            buyer_wallet: string;
+            card: components["schemas"]["PackRipCardResponse"];
+            /** @description sold_back, or unknown when no sell-back was recorded. */
+            outcome: string;
+            /** @description The wallet holding the card; null when unknown. */
+            owner?: components["schemas"]["PackRipOwnerResponse"] | null;
+            pack_id: string;
+            pack_name: string;
+            pack_thumbnail_url?: string | null;
+            price_usd: string;
+            /** @description The rip's public pull; null while it is not public. */
+            pull?: components["schemas"]["PackPullResponse"] | null;
+            /**
+             * Format: double
+             * @description Unix timestamp in seconds, including fractional seconds
+             */
+            ripped_at: number;
+        };
+        PackRipsResponse: {
+            next?: string | null;
+            rips: components["schemas"]["PackRipResponse"][];
+        };
         NftPositionItemResponse: {
             chain: string;
             contract: string;
@@ -8384,7 +8548,7 @@ export interface components {
          * @example read:favorites
          * @enum {string}
          */
-        AuthScope: "read:eligibility" | "read:favorites" | "read:social" | "read:tools" | "read:wallets" | "write:favorites" | "write:posts" | "write:social" | "write:tools" | "write:orders" | "write:drops" | "write:collections" | "write:profile" | "write:wallets";
+        AuthScope: "read:eligibility" | "read:favorites" | "read:packs" | "read:social" | "read:tools" | "read:wallets" | "write:favorites" | "write:posts" | "write:social" | "write:tools" | "write:orders" | "write:drops" | "write:collections" | "write:profile" | "write:wallets";
         /** @description Scoped-token exchange request */
         TokenExchangeRequest: {
             /** @description The opaque scoped token (personal access token) to exchange. A session JWT is not accepted. */
@@ -11251,6 +11415,7 @@ export interface operations {
                     "*/*": components["schemas"]["V1ErrorWrapper"];
                 };
             };
+            429: components["responses"]["RateLimit"];
             500: components["responses"]["InternalError"];
             /** @description A backend service timed out or was unavailable. Nothing was minted; the request can be retried after the Retry-After delay */
             503: {
@@ -11637,6 +11802,7 @@ export interface operations {
                     "*/*": components["schemas"]["V1ErrorWrapper"];
                 };
             };
+            429: components["responses"]["RateLimit"];
             500: components["responses"]["InternalError"];
             /** @description A backend service timed out or was unavailable. Nothing was minted; the request can be retried after the Retry-After delay */
             503: {
@@ -14775,6 +14941,89 @@ export interface operations {
                 };
             };
             500: components["responses"]["InternalError"];
+        };
+    };
+    get_pack_pulls: {
+        parameters: {
+            query?: {
+                /** @description Only pulls within this window: day, week, month or all. */
+                window?: string;
+                /** @description Only pulls from this pack. */
+                pack_id?: string;
+                /** @description Only pulls from packs in these categories. */
+                category?: string[];
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PackPullsResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["V1ErrorWrapper"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["V1ErrorWrapper"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["V1ErrorWrapper"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["V1ErrorWrapper"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["V1ErrorWrapper"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["V1ErrorWrapper"];
+                };
+            };
         };
     };
     get_order: {
@@ -17955,6 +18204,73 @@ export interface operations {
             500: components["responses"]["InternalError"];
         };
     };
+    get_api_key_info: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description API key is valid; its configured rates and expiration are returned */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiKeyInfoResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["V1ErrorWrapper"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["V1ErrorWrapper"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["V1ErrorWrapper"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["V1ErrorWrapper"];
+                };
+            };
+            429: components["responses"]["RateLimit"];
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["V1ErrorWrapper"];
+                };
+            };
+        };
+    };
     get_account: {
         parameters: {
             query?: {
@@ -19002,6 +19318,89 @@ export interface operations {
                 };
             };
             500: components["responses"]["InternalError"];
+        };
+    };
+    get_account_pack_rips: {
+        parameters: {
+            query?: {
+                /** @description all (default), sold_back or not_sold_back. */
+                outcome?: string;
+                /** @description Only rips of packs in these categories. */
+                category?: string[];
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path: {
+                address: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PackRipsResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["V1ErrorWrapper"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["V1ErrorWrapper"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["V1ErrorWrapper"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["V1ErrorWrapper"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["V1ErrorWrapper"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["V1ErrorWrapper"];
+                };
+            };
         };
     };
     get_profile_offers_received: {
