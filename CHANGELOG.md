@@ -1,5 +1,12 @@
 # @opensea/api-types
 
+## 0.20.8
+
+### Patch Changes
+
+- db19561: Sync the OpenAPI spec. `GET /api/v2/orders/duration_limits` no longer takes a `maker` query parameter: the item offer minimum no longer differs by wallet. The listing and offer creation descriptions now say `codes` holds a string for every rejection reason, VALIDATION_ERROR when there is no more specific code.
+- d50ec00: Sync the OpenAPI spec. `V1ErrorWrapper` gains the required `codes` array, one stable upper-case code per entry in `errors`, and its single `code` is deprecated. Adds `GET /api/v2/orders/duration_limits` (`get_order_duration_limits`) and the `OrderDurationLimitsResponse` schema. Also picks up the drop mint `max_mint_price` guard descriptions, 503 `RetryableUnavailable` responses on several operations, and order creation and profile descriptions that list their codes.
+
 ## 0.20.7
 
 ### Patch Changes

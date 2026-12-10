@@ -248,7 +248,7 @@ export interface paths {
         put?: never;
         /**
          * Claim a profile username
-         * @description Claim a username for the authenticated wallet.
+         * @description Claim a username for the authenticated wallet. Rejections carry a code in `codes`: USERNAME_TAKEN, USERNAME_UNAVAILABLE, ALREADY_HAS_ACCOUNT_PROFILE and RECLAIM_REQUEST_SUBMITTED (409), or INVALID_USERNAME_FORMAT (400).
          */
         post: operations["claim_profile_username"];
         delete?: never;
@@ -272,7 +272,7 @@ export interface paths {
         put?: never;
         /**
          * Create a profile shelf
-         * @description Create a shelf for the authenticated wallet.
+         * @description Create a shelf for the authenticated wallet. A missing shelf is a 404 with SHELF_NOT_FOUND in `codes`; other rejections are a 400 with VALIDATION_ERROR.
          */
         post: operations["create_profile_shelf"];
         delete?: never;
@@ -280,7 +280,7 @@ export interface paths {
         head?: never;
         /**
          * Reorder profile shelves
-         * @description Reorder the authenticated wallet's shelves.
+         * @description Reorder the authenticated wallet's shelves. A missing shelf is a 404 with SHELF_NOT_FOUND in `codes`; other rejections are a 400 with VALIDATION_ERROR.
          */
         patch: operations["reorder_profile_shelves"];
         trace?: never;
@@ -340,7 +340,7 @@ export interface paths {
         put?: never;
         /**
          * Create an item offer
-         * @description Create an offer to purchase a single NFT (ERC721 or ERC1155).
+         * @description Create an offer to purchase a single NFT (ERC721 or ERC1155). A rejected order returns 400 with one message per reason in `errors`. `codes` lines up with `errors` and holds a stable machine-readable code for each reason, VALIDATION_ERROR when a reason has no more specific code. Branch on `codes`, not the message text.
          */
         post: operations["post_offer"];
         delete?: never;
@@ -360,7 +360,7 @@ export interface paths {
         put?: never;
         /**
          * Create a listing
-         * @description List a single NFT (ERC721 or ERC1155) for sale on the OpenSea marketplace.
+         * @description List a single NFT (ERC721 or ERC1155) for sale on the OpenSea marketplace. A rejected order returns 400 with one message per reason in `errors`. `codes` lines up with `errors` and holds a stable machine-readable code for each reason, VALIDATION_ERROR when a reason has no more specific code. Branch on `codes`, not the message text.
          */
         post: operations["post_listing"];
         delete?: never;
@@ -420,7 +420,7 @@ export interface paths {
         put?: never;
         /**
          * Create a criteria offer
-         * @description Create a criteria offer to purchase any NFT in a collection or which matches the specified trait. For trait offers where the Build Offer endpoint returns identifierOrCriteria '0', use that value directly — trait matching is validated server-side at fulfillment time rather than via onchain merkle proof.
+         * @description Create a criteria offer to purchase any NFT in a collection or which matches the specified trait. For trait offers where the Build Offer endpoint returns identifierOrCriteria '0', use that value directly — trait matching is validated server-side at fulfillment time rather than via onchain merkle proof. A rejected order returns 400 with one message per reason in `errors`. `codes` lines up with `errors` and holds a stable machine-readable code for each reason, VALIDATION_ERROR when a reason has no more specific code. Branch on `codes`, not the message text.
          */
         post: operations["post_criteria_offer_v2"];
         delete?: never;
@@ -1399,14 +1399,14 @@ export interface paths {
         post?: never;
         /**
          * Delete a profile shelf
-         * @description Delete the authenticated wallet's shelf.
+         * @description Delete the authenticated wallet's shelf. A missing shelf is a 404 with SHELF_NOT_FOUND in `codes`; other rejections are a 400 with VALIDATION_ERROR.
          */
         delete: operations["delete_profile_shelf"];
         options?: never;
         head?: never;
         /**
          * Update a profile shelf
-         * @description Update shelf fields and optionally item descriptions. Shelf field updates are applied first; if a later item description update fails, earlier changes are not rolled back.
+         * @description Update shelf fields and optionally item descriptions. Shelf field updates are applied first; if a later item description update fails, earlier changes are not rolled back. A missing shelf is a 404 with SHELF_NOT_FOUND in `codes`; other rejections are a 400 with VALIDATION_ERROR.
          */
         patch: operations["update_profile_shelf"];
         trace?: never;
@@ -1801,6 +1801,26 @@ export interface paths {
          * @description Returns public pack pulls, newest first. Pulls whose item is hidden by Trust & Safety are omitted. Keep every filter the same across pages.
          */
         get: operations["get_pack_pulls"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/orders/duration_limits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get order duration limits
+         * @description Returns how long an order may last and the standard duration presets within those limits. Order creation enforces the same minimum and maximum. These are the Seaport (EVM) rules; Solana orders apply neither the item offer minimum nor the 180 day offer cap.
+         */
+        get: operations["get_order_duration_limits"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3228,10 +3248,13 @@ export interface components {
         ChainIdentifier: "base" | "ethereum" | "zora" | "arbitrum" | "sei" | "avalanche" | "polygon" | "optimism" | "ape_chain" | "flow" | "soneium" | "ronin" | "bera_chain" | "solana" | "shape" | "unichain" | "gunzilla" | "abstract" | "animechain" | "hyperevm" | "somnia" | "monad" | "hyperliquid" | "megaeth" | "ink" | "robinhood";
         V1ErrorWrapper: {
             /**
-             * @description Stable machine-readable error code, on the errors that have one. Branch on it rather than on the message text, which may change.
-             * @example MINTER_NOT_ELIGIBLE
+             * @deprecated
+             * @description Deprecated: read `codes` instead. `code` is set only when the response has exactly one error and that error has a specific code (never one of the generic codes listed on `codes`), and is absent otherwise.
+             * @example BASIC_ITEM_OFFER_MIN_OUTBID_INCREMENT
              */
             code?: string;
+            /** @description Stable machine-readable code of each error, aligned index by index with `errors`: `codes[i]` is the code of `errors[i]`. Always present, with one string per error. Branch on these rather than on the message text, which may change. Codes are upper-case identifiers; a new one can be added at any time, so treat an unrecognized value like the generic code for the response status. Listing and offer creation (`POST /api/v2/orders/{chain}/{protocol}/listings`, `POST /api/v2/orders/{chain}/{protocol}/offers` and `POST /api/v2/offers`) return the rejection reasons here. Common codes there: BASIC_ITEM_OFFER_MIN_OUTBID_INCREMENT, BASIC_ITEM_OFFER_REPOST_COOLDOWN, BASIC_ITEM_OFFER_EXPIRATION_TOO_SOON, BASIC_ITEM_OFFER_CREATE_RATE_LIMITED, TRAIT_OFFER_REPOST_COOLDOWN, TRAIT_OFFER_CREATE_RATE_LIMITED, MAX_ACTIVE_ORDERS_REACHED, OFFER_CREDITS_EXHAUSTED, LISTING_RATE_LIMITED, ORDER_ALREADY_EXISTS, INSUFFICIENT_PAYMENT_ASSET_BALANCE, INSUFFICIENT_ORDER_ASSET_BALANCE, BELOW_MINIMUM_ORDER_VALUE, EXPIRATION_TOO_SOON, EXPIRATION_TOO_DISTANT, START_TIME_TOO_FAR_FUTURE, MARKETPLACE_FEE_INCORRECT, CREATOR_FEE_MISSING, FEE_BELOW_MINIMUM, COLLECTION_TRADING_DISABLED, ITEM_TRADING_DISABLED, COLLECTION_OFFERS_DISABLED, ITEM_OFFERS_DISABLED, PAYMENT_ASSET_UNSUPPORTED_FOR_COLLECTION, SEAPORT_SIGNATURE_INVALID, SEAPORT_ERC20_INSUFFICIENT_ALLOWANCE, SEAPORT_ERC721_NOT_OWNER, SEAPORT_ERC721_CONDUIT_NOT_APPROVED. A rejection we could not decide (a dependency we could not reach) is TEMPORARILY_UNAVAILABLE and can be retried; one with no more specific code is VALIDATION_ERROR. Any endpoint can return these request-shape codes: INVALID_PARAMETER, MISSING_PARAMETER, MISSING_HEADER, MALFORMED_REQUEST_BODY, UNSUPPORTED_MEDIA_TYPE, PATH_NOT_FOUND, RATE_LIMITED and INVALID_CURSOR. An error with no specific code carries the generic code for its status: VALIDATION_ERROR (400, 422), UNAUTHORIZED (401), FORBIDDEN (403), NOT_FOUND (404), CONFLICT (409), RATE_LIMITED (429), TEMPORARILY_UNAVAILABLE (503, retry later) or INTERNAL_ERROR (500). */
+            codes: string[];
             errors: string[];
         };
         /** @description Ready-to-sign drop transaction */
@@ -5238,6 +5261,13 @@ export interface components {
         };
         /** @description Mint request parameters */
         DropMintRequest: {
+            /** @description UUID of the stage you intend to mint from, as returned by the drop API. Returns 409 if the transaction is not for that stage. */
+            expected_stage_uuid?: string;
+            /**
+             * @description Maximum total mint price for the requested quantity, as a uint256 decimal string in wei of the drop chain's native token. Excludes gas and cross-chain fees. Returns 409 if the mint price exceeds this amount.
+             * @example 10000000000000000
+             */
+            max_mint_price?: string;
             /**
              * @description Wallet address that will receive the minted tokens
              * @example 0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045
@@ -5330,6 +5360,13 @@ export interface components {
         };
         /** @description Cross-chain mint request parameters */
         CrossChainDropMintRequest: {
+            /** @description UUID of the stage you intend to mint from, as returned by the drop API. Returns 409 if the transaction is not for that stage. */
+            expected_stage_uuid?: string;
+            /**
+             * @description Maximum total mint price for the requested quantity, as a uint256 decimal string in wei of the drop chain's native token. Excludes gas and cross-chain fees. Returns 409 if the mint price exceeds this amount.
+             * @example 10000000000000000
+             */
+            max_mint_price?: string;
             /**
              * @description Wallet address that will receive the minted tokens
              * @example 0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045
@@ -5562,6 +5599,11 @@ export interface components {
             project_url?: string | null;
             safelist_status: string;
             telegram_url?: string | null;
+            /**
+             * Format: int32
+             * @description Maximum number of traits (string and numeric combined) a single trait offer on this collection may have. Offer creation enforces the same limit. Null means there is no limit.
+             */
+            trait_offer_max_traits?: number | null;
             trait_offers_enabled: boolean;
             twitter_username?: string | null;
             wiki_url?: string | null;
@@ -6734,6 +6776,30 @@ export interface components {
             next?: string | null;
             pulls: components["schemas"]["PackPullResponse"][];
         };
+        /** @description How long an order may last, and the duration presets to show for it. */
+        OrderDurationLimitsResponse: {
+            /**
+             * Format: int64
+             * @description The longest allowed duration in seconds: 180 days for offers, 181 days for listings.
+             * @example 15552000
+             */
+            max_duration_seconds: number;
+            /**
+             * Format: int64
+             * @description The shortest allowed duration in seconds, measured from the start time and from submission.
+             * @example 3600
+             */
+            min_duration_seconds: number;
+            /**
+             * @description The standard duration presets in seconds between the minimum and maximum, shortest first.
+             * @example [
+             *       3600,
+             *       10800,
+             *       86400
+             *     ]
+             */
+            preset_durations_seconds: number[];
+        };
         GetOrderResponse: {
             order: components["schemas"]["Listing"] | components["schemas"]["Offer"];
         };
@@ -7135,6 +7201,11 @@ export interface components {
             telegram_url?: string | null;
             /** Format: int64 */
             total_supply: number;
+            /**
+             * Format: int32
+             * @description Maximum number of traits (string and numeric combined) a single trait offer on this collection may have. Offer creation enforces the same limit. Null means there is no limit.
+             */
+            trait_offer_max_traits?: number | null;
             trait_offers_enabled: boolean;
             twitter_username?: string | null;
             /** Format: int64 */
@@ -8515,6 +8586,11 @@ export interface components {
             telegram_url?: string | null;
             /** Format: int32 */
             total_quantity: number;
+            /**
+             * Format: int32
+             * @description Maximum number of traits (string and numeric combined) a single trait offer on this collection may have. Offer creation enforces the same limit. Null means there is no limit.
+             */
+            trait_offer_max_traits?: number | null;
             trait_offers_enabled: boolean;
             twitter_username?: string | null;
             /** Format: double */
@@ -8645,6 +8721,16 @@ export interface components {
                 [name: string]: unknown;
             };
             content?: never;
+        };
+        /** @description The service is temporarily unavailable. Retry after the indicated delay. */
+        RetryableUnavailable: {
+            headers: {
+                "Retry-After": components["headers"]["Retry-After"];
+                [name: string]: unknown;
+            };
+            content: {
+                "*/*": components["schemas"]["V1ErrorWrapper"];
+            };
         };
         /** @description Internal server error. Please open a support ticket so OpenSea can investigate. */
         InternalError: {
@@ -9248,6 +9334,7 @@ export interface operations {
                 };
             };
             500: components["responses"]["InternalError"];
+            503: components["responses"]["RetryableUnavailable"];
         };
     };
     report_tool_usage: {
@@ -9372,6 +9459,7 @@ export interface operations {
                 };
             };
             500: components["responses"]["InternalError"];
+            503: components["responses"]["RetryableUnavailable"];
         };
     };
     post_swap_execute: {
@@ -10761,6 +10849,7 @@ export interface operations {
                 };
             };
             500: components["responses"]["InternalError"];
+            503: components["responses"]["RetryableUnavailable"];
         };
     };
     sweep_collection: {
@@ -11361,7 +11450,7 @@ export interface operations {
                     "*/*": components["schemas"]["DropMintResponse"];
                 };
             };
-            /** @description Invalid request: bad address format, invalid quantity or token_id, missing required fields, token_id missing for an ERC-1155 drop or sent for an ERC-721 drop, or an ERC-1155 mint while an allowlist (signed presale) stage is live or from an ERC-20 priced stage (code UNSUPPORTED_DROP_TYPE) */
+            /** @description Invalid request: bad address format, invalid quantity, token_id or max_mint_price, missing required fields, token_id missing for an ERC-1155 drop or sent for an ERC-721 drop, or an ERC-1155 mint while an allowlist (signed presale) stage is live or from an ERC-20 priced stage (code UNSUPPORTED_DROP_TYPE) */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -11397,7 +11486,7 @@ export interface operations {
                     "*/*": components["schemas"]["V1ErrorWrapper"];
                 };
             };
-            /** @description Drop is not currently active for minting (not started, ended, or paused). Code NOT_MINTING. */
+            /** @description Drop is not currently active for minting (not started, ended, or paused). Code NOT_MINTING. Supplied mint guards did not match the transaction. Codes: MINT_STAGE_MISMATCH (unexpected or unverifiable stage), MINT_PRICE_EXCEEDS_MAX (total price over the cap), MINT_PRICE_UNAVAILABLE (total price could not be verified). */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -11748,7 +11837,7 @@ export interface operations {
                     "*/*": components["schemas"]["CrossChainDropMintResponse"];
                 };
             };
-            /** @description Invalid address, payment chain, payment token, quantity, token_id, or request body, token_id missing for an ERC-1155 drop or sent for an ERC-721 drop, or an ERC-1155 mint while an allowlist (signed presale) stage is live or from an ERC-20 priced stage (code UNSUPPORTED_DROP_TYPE) */
+            /** @description Invalid address, payment chain, payment token, quantity, token_id, max_mint_price, or request body, token_id missing for an ERC-1155 drop or sent for an ERC-721 drop, or an ERC-1155 mint while an allowlist (signed presale) stage is live or from an ERC-20 priced stage (code UNSUPPORTED_DROP_TYPE) */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -11784,7 +11873,7 @@ export interface operations {
                     "*/*": components["schemas"]["V1ErrorWrapper"];
                 };
             };
-            /** @description Drop is not currently active for minting. Code NOT_MINTING. */
+            /** @description Drop is not currently active for minting. Code NOT_MINTING. Supplied mint guards did not match the transaction. Codes: MINT_STAGE_MISMATCH (unexpected or unverifiable stage), MINT_PRICE_EXCEEDS_MAX (total price over the cap), MINT_PRICE_UNAVAILABLE (total price could not be verified). */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -12437,6 +12526,7 @@ export interface operations {
                 };
             };
             500: components["responses"]["InternalError"];
+            503: components["responses"]["RetryableUnavailable"];
         };
     };
     validate_nft_metadata: {
@@ -12509,6 +12599,7 @@ export interface operations {
                 };
             };
             500: components["responses"]["InternalError"];
+            503: components["responses"]["RetryableUnavailable"];
         };
     };
     refresh_nft_metadata: {
@@ -15024,6 +15115,67 @@ export interface operations {
                     "*/*": components["schemas"]["V1ErrorWrapper"];
                 };
             };
+        };
+    };
+    get_order_duration_limits: {
+        parameters: {
+            query: {
+                /** @description The kind of order: item_offer, collection_offer, trait_offer or listing. */
+                order_type: "item_offer" | "collection_offer" | "trait_offer" | "listing";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Order duration limits retrieved successfully */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OrderDurationLimitsResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["V1ErrorWrapper"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["V1ErrorWrapper"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["V1ErrorWrapper"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["V1ErrorWrapper"];
+                };
+            };
+            500: components["responses"]["InternalError"];
         };
     };
     get_order: {
