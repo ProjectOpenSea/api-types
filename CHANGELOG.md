@@ -1,5 +1,11 @@
 # @opensea/api-types
 
+## 0.21.0
+
+### Minor Changes
+
+- b88cfa6: Sync the OpenAPI spec with clarified order duration bounds and typed error responses. The shared unauthorized, rate-limited, and internal-error response types now require a `V1ErrorWrapper` content body instead of having no content.
+
 ## 0.20.8
 
 ### Patch Changes

@@ -1818,7 +1818,7 @@ export interface paths {
         };
         /**
          * Get order duration limits
-         * @description Returns how long an order may last and the standard duration presets within those limits. Order creation enforces the same minimum and maximum. These are the Seaport (EVM) rules; Solana orders apply neither the item offer minimum nor the 180 day offer cap.
+         * @description Returns the minimum and maximum duration to choose from when creating an order, and the standard duration presets within them. Order creation runs its own duration checks, so treat these as selection bounds rather than exact rejection thresholds. These are the Seaport (EVM) rules; Solana orders apply neither the item offer minimum nor the 180 day offer cap.
          */
         get: operations["get_order_duration_limits"];
         put?: never;
@@ -3253,7 +3253,7 @@ export interface components {
              * @example BASIC_ITEM_OFFER_MIN_OUTBID_INCREMENT
              */
             code?: string;
-            /** @description Stable machine-readable code of each error, aligned index by index with `errors`: `codes[i]` is the code of `errors[i]`. Always present, with one string per error. Branch on these rather than on the message text, which may change. Codes are upper-case identifiers; a new one can be added at any time, so treat an unrecognized value like the generic code for the response status. Listing and offer creation (`POST /api/v2/orders/{chain}/{protocol}/listings`, `POST /api/v2/orders/{chain}/{protocol}/offers` and `POST /api/v2/offers`) return the rejection reasons here. Common codes there: BASIC_ITEM_OFFER_MIN_OUTBID_INCREMENT, BASIC_ITEM_OFFER_REPOST_COOLDOWN, BASIC_ITEM_OFFER_EXPIRATION_TOO_SOON, BASIC_ITEM_OFFER_CREATE_RATE_LIMITED, TRAIT_OFFER_REPOST_COOLDOWN, TRAIT_OFFER_CREATE_RATE_LIMITED, MAX_ACTIVE_ORDERS_REACHED, OFFER_CREDITS_EXHAUSTED, LISTING_RATE_LIMITED, ORDER_ALREADY_EXISTS, INSUFFICIENT_PAYMENT_ASSET_BALANCE, INSUFFICIENT_ORDER_ASSET_BALANCE, BELOW_MINIMUM_ORDER_VALUE, EXPIRATION_TOO_SOON, EXPIRATION_TOO_DISTANT, START_TIME_TOO_FAR_FUTURE, MARKETPLACE_FEE_INCORRECT, CREATOR_FEE_MISSING, FEE_BELOW_MINIMUM, COLLECTION_TRADING_DISABLED, ITEM_TRADING_DISABLED, COLLECTION_OFFERS_DISABLED, ITEM_OFFERS_DISABLED, PAYMENT_ASSET_UNSUPPORTED_FOR_COLLECTION, SEAPORT_SIGNATURE_INVALID, SEAPORT_ERC20_INSUFFICIENT_ALLOWANCE, SEAPORT_ERC721_NOT_OWNER, SEAPORT_ERC721_CONDUIT_NOT_APPROVED. A rejection we could not decide (a dependency we could not reach) is TEMPORARILY_UNAVAILABLE and can be retried; one with no more specific code is VALIDATION_ERROR. Any endpoint can return these request-shape codes: INVALID_PARAMETER, MISSING_PARAMETER, MISSING_HEADER, MALFORMED_REQUEST_BODY, UNSUPPORTED_MEDIA_TYPE, PATH_NOT_FOUND, RATE_LIMITED and INVALID_CURSOR. An error with no specific code carries the generic code for its status: VALIDATION_ERROR (400, 422), UNAUTHORIZED (401), FORBIDDEN (403), NOT_FOUND (404), CONFLICT (409), RATE_LIMITED (429), TEMPORARILY_UNAVAILABLE (503, retry later) or INTERNAL_ERROR (500). */
+            /** @description Stable machine-readable code of each error, aligned index by index with `errors`: `codes[i]` is the code of `errors[i]`. Always present, with one string per error. Branch on these rather than on the message text, which may change. Codes are upper-case identifiers; a new one can be added at any time, so treat an unrecognized value like the generic code for the response status. Listing and offer creation (`POST /api/v2/orders/{chain}/{protocol}/listings`, `POST /api/v2/orders/{chain}/{protocol}/offers` and `POST /api/v2/offers`) return the rejection reasons here. Common codes there: BASIC_ITEM_OFFER_MIN_OUTBID_INCREMENT, BASIC_ITEM_OFFER_REPOST_COOLDOWN, BASIC_ITEM_OFFER_EXPIRATION_TOO_SOON, BASIC_ITEM_OFFER_CREATE_RATE_LIMITED, TRAIT_OFFER_REPOST_COOLDOWN, TRAIT_OFFER_CREATE_RATE_LIMITED, MAX_ACTIVE_ORDERS_REACHED, OFFER_CREDITS_EXHAUSTED, LISTING_RATE_LIMITED, ORDER_ALREADY_EXISTS, INSUFFICIENT_PAYMENT_ASSET_BALANCE, INSUFFICIENT_ORDER_ASSET_BALANCE, BELOW_MINIMUM_ORDER_VALUE, EXPIRATION_TOO_SOON, EXPIRATION_TOO_DISTANT, START_TIME_TOO_FAR_FUTURE, MARKETPLACE_FEE_INCORRECT, CREATOR_FEE_MISSING, FEE_BELOW_MINIMUM, COLLECTION_TRADING_DISABLED, ITEM_TRADING_DISABLED, COLLECTION_OFFERS_DISABLED, ITEM_OFFERS_DISABLED, PAYMENT_ASSET_UNSUPPORTED_FOR_COLLECTION, SEAPORT_SIGNATURE_INVALID, SEAPORT_ERC20_INSUFFICIENT_ALLOWANCE, SEAPORT_ERC721_NOT_OWNER, SEAPORT_ERC721_CONDUIT_NOT_APPROVED. A rejection we could not decide (a dependency we could not reach) is TEMPORARILY_UNAVAILABLE and can be retried; one with no more specific code is VALIDATION_ERROR. Any endpoint can return these request-shape codes: INVALID_PARAMETER, MISSING_PARAMETER, MISSING_HEADER, MALFORMED_REQUEST_BODY, UNSUPPORTED_MEDIA_TYPE, PATH_NOT_FOUND, METHOD_NOT_ALLOWED, RATE_LIMITED and INVALID_CURSOR. An error with no specific code carries the generic code for its status: VALIDATION_ERROR (400, 422), UNAUTHORIZED (401), FORBIDDEN (403), NOT_FOUND (404), METHOD_NOT_ALLOWED (405), CONFLICT (409), RATE_LIMITED (429), TEMPORARILY_UNAVAILABLE (503, retry later) or INTERNAL_ERROR (500). */
             codes: string[];
             errors: string[];
         };
@@ -8685,7 +8685,9 @@ export interface components {
             headers: {
                 [name: string]: unknown;
             };
-            content?: never;
+            content: {
+                "*/*": components["schemas"]["V1ErrorWrapper"];
+            };
         };
         /** @description Wallet token lacks permission for this request */
         Forbidden: {
@@ -8720,7 +8722,9 @@ export interface components {
                 "Retry-After": components["headers"]["Retry-After"];
                 [name: string]: unknown;
             };
-            content?: never;
+            content: {
+                "*/*": components["schemas"]["V1ErrorWrapper"];
+            };
         };
         /** @description The service is temporarily unavailable. Retry after the indicated delay. */
         RetryableUnavailable: {
@@ -8737,7 +8741,9 @@ export interface components {
             headers: {
                 [name: string]: unknown;
             };
-            content?: never;
+            content: {
+                "*/*": components["schemas"]["V1ErrorWrapper"];
+            };
         };
     };
     parameters: {
